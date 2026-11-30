@@ -13,7 +13,7 @@ jobs:
           command: chmod +x gradlew
       - run:
           name: Telecharger les dependances Android
-          command: ./gradlew app:androidDependencies
+          command: ./gradlew app:dependencies
       - run:
           name: Executer Lint et les tests unitaires
           command: ./gradlew lint test
