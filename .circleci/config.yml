@@ -1,0 +1,35 @@
+version: 2.1
+
+jobs:
+  build_and_test:
+    docker:
+      - image: cimg/android:2026.11
+    environment:
+      GRADLE_OPTS: "-Xmx1536m -XX:+HeapDumpOnOutOfMemoryError -Dorg.gradle.daemon=false"
+    steps:
+      - checkout
+      - run:
+          name: Rendre gradlew executable
+          command: chmod +x gradlew
+      - run:
+          name: Telecharger les dependances Android
+          command: ./gradlew androidDependencies
+      - run:
+          name: Executer Lint et les tests unitaires
+          command: ./gradlew lint test
+      - run:
+          name: Construire l'APK de debogage
+          command: ./gradlew assembleDebug
+      - store_test_results:
+          path: app/build/test-results
+      - store_artifacts:
+          path: app/build/outputs/apk
+          destination: apks
+      - store_artifacts:
+          path: app/build/test-results
+          destination: test-results
+
+workflows:
+  ci_android:
+    jobs:
+      - build_and_test
