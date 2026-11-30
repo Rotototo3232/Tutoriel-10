@@ -11,9 +11,19 @@ jobs:
       - run:
           name: Rendre gradlew executable
           command: chmod +x gradlew
+      - restore_cache:
+          keys:
+            - gradle-v1-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "app/build.gradle.kts" }}-{{ checksum "build.gradle.kts" }}
+            - gradle-v1-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}-
+            - gradle-v1-
       - run:
           name: Telecharger les dependances Android
           command: ./gradlew app:dependencies
+      - save_cache:
+          key: gradle-v1-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "app/build.gradle.kts" }}-{{ checksum "build.gradle.kts" }}
+          paths:
+            - ~/.gradle/caches
+            - ~/.gradle/wrapper
       - run:
           name: Executer Lint et les tests unitaires
           command: ./gradlew lint test
